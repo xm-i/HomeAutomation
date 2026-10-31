@@ -17,11 +17,11 @@ node {
         keyFileVariable: 'SSH_KEY', \
         usernameVariable: 'SSH_USER')]) {
     stage('Deploy HomeAutomation'){
-      sh 'scp -pr -i ${SSH_KEY} ./HomeAutomation/bin/Release/net10.0/* ${SSH_USER}@home-server.localnet:/opt/home-automation-service'
+      sh 'scp -pr -i ${SSH_KEY} ./HomeAutomation/bin/Release/net10.0/* ${SSH_USER}@home-server.internal:/opt/home-automation-service'
     }
 
     stage('Restart HomeAutomation'){
-      sh 'ssh home-server.localnet -t -l ${SSH_USER} -i ${SSH_KEY} sudo service home_automation restart'
+      sh 'ssh home-server.internal -t -l ${SSH_USER} -i ${SSH_KEY} sudo service home_automation restart'
     }
   }
 
