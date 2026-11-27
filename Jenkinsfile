@@ -1,6 +1,11 @@
+properties([
+  disableConcurrentBuilds(),
+  pipelineTriggers([githubPush()])
+])
+
 node {
   stage('CheckOut'){
-    checkout([$class: 'GitSCM', branches: [[name: '*/master']], doGenerateSubmoduleConfigurations: false, extensions: [[$class: 'SubmoduleOption', disableSubmodules: false, parentCredentials: false, recursiveSubmodules: true, reference: '', trackingSubmodules: false]], submoduleCfg: [], userRemoteConfigs: [[url: 'https://github.com/southernwind/HomeAutomation']]])
+    checkout([$class: 'GitSCM', branches: [[name: '*/master']], doGenerateSubmoduleConfigurations: false, extensions: [[$class: 'SubmoduleOption', disableSubmodules: false, parentCredentials: false, recursiveSubmodules: true, reference: '', trackingSubmodules: false]], submoduleCfg: [], userRemoteConfigs: [[url: 'https://github.com/xm-i/HomeAutomation']]])
   }
   
   stage('Configuration'){
@@ -13,15 +18,14 @@ node {
 
   withCredentials( \
       bindings: [sshUserPrivateKey( \
-        credentialsId: 'ac005f9d-9b4b-496f-873c-1c610df01c03', \
-        keyFileVariable: 'SSH_KEY', \
-        usernameVariable: 'SSH_USER')]) {
+        credentialsId: '02c7532f-3df9-4393-bddb-eca365b6fef9', \
+        keyFileVariable: 'SSH_KEY')]) {
     stage('Deploy HomeAutomation'){
-      sh 'scp -pr -i ${SSH_KEY} ./HomeAutomation/bin/Release/net10.0/* ${SSH_USER}@home-server.internal:/opt/home-automation-service'
+      sh 'scp -pr -i ${SSH_KEY} ./HomeAutomation/bin/Release/net10.0/* root@home-automation.internal:/opt/home-automation-service'
     }
 
     stage('Restart HomeAutomation'){
-      sh 'ssh home-server.internal -t -l ${SSH_USER} -i ${SSH_KEY} sudo service home_automation restart'
+      sh 'ssh -i ${SSH_KEY} root@home-automation.internal service home_automation restart'
     }
   }
 
