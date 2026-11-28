@@ -27,7 +27,6 @@ namespace ScrapingService
                 })
                 .AddScoped<IConfiguration>(_ => configuration)
                 .AddScoped<IAutomationTask, HueLightAutoOff>()
-                .AddScoped<IAutomationTask, HealthCheck>()
                 .AddDbContext<HomeServerDbContext>(optionsBuilder => {
                     optionsBuilder.UseNpgsql(configuration.GetConnectionString("Database"));
                 })
