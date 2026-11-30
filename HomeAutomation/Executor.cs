@@ -2,11 +2,8 @@
 
 using HomeAutomation.Tasks;
 
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-
-using Slack.Webhooks;
 
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -19,13 +16,11 @@ public class Executor
     private bool _disposedValue;
     private readonly CompositeDisposable _disposable = new();
     private readonly ILogger<Executor> _logger;
-    private readonly string _errorNotifyWebHookUrl;
 
-    public Executor(ILogger<Executor> logger, IServiceProvider serviceProvider, IConfiguration configuration)
+    public Executor(ILogger<Executor> logger, IServiceProvider serviceProvider)
     {
         this._targets = serviceProvider.GetServices<IAutomationTask>();
         this._logger = logger;
-        this._errorNotifyWebHookUrl = configuration.GetSection("WebHookUrl").GetRequiredSection("ErrorSlack").Get<string>()!;
     }
     public async Task StartAsync()
     {
@@ -43,8 +38,6 @@ public class Executor
             catch (Exception ex)
             {
                 this._logger.LogError(0, ex, "Automation Error");
-                using var slackClient = new SlackClient(this._errorNotifyWebHookUrl);
-                await slackClient.PostAsync(new SlackMessage { Text = ex.Message });
             }
         }
     }
